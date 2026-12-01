@@ -119,3 +119,47 @@ describe("QuikSplit TESTI Refresh control", () => {
     expect(tag).not.toMatch(/display\s*:\s*none/i);
   });
 });
+
+describe("QuikSplit New Button", () => {
+  const newButtons = [...html.matchAll(/<button\b[^>]*>\s*New Button\s*<\/button>/gi)];
+  const newOpenTag = newButtons.length === 1 ? newButtons[0][0].match(/^<button\b[^>]*>/i)[0] : "";
+  const newId = (newOpenTag.match(/\bid\s*=\s*"([^"]+)"/i) || [])[1] || null;
+
+  function clickCode() {
+    const inline = (newOpenTag.match(/\bonclick\s*=\s*"([^"]*)"/i) || [])[1] || "";
+    const scripted = newId
+      ? (html.match(new RegExp(`getElementById\\(\\s*["']${newId}["']\\s*\\)[\\s\\S]{0,600}`)) || [""])[0]
+      : "";
+    return `${inline}\n${scripted}`;
+  }
+
+  it("[QP-TESTI-23-1] Shows one button labelled New Button on the primary entry screen", () => {
+    expect(newButtons.length).toBe(1);
+    expect(newOpenTag).not.toMatch(/display\s*:\s*none/i);
+  });
+
+  it("[QP-TESTI-23-2] Shows a visible acknowledgement when the button is clicked", () => {
+    expect(newButtons.length).toBe(1);
+    const code = clickCode();
+    expect(code.trim()).not.toBe("");
+    expect(code).toMatch(/textContent|innerText|innerHTML|style\.display|classList|hidden|appendChild|insertAdjacent/);
+  });
+
+  it("[QP-TESTI-23-3] Clicking the button does not navigate or send a request", () => {
+    expect(newButtons.length).toBe(1);
+    const code = clickCode();
+    expect(code.trim()).not.toBe("");
+    expect(code).not.toMatch(/location|fetch\s*\(|XMLHttpRequest|sendBeacon|\.submit\s*\(|window\.open|href|formaction/);
+    expect(newOpenTag).not.toMatch(/href|formaction/i);
+  });
+
+  it("[QP-TESTI-23-4] Button can be operated by keyboard and named for screen readers", () => {
+    expect(newButtons.length).toBe(1);
+    expect(newOpenTag).not.toMatch(/tabindex\s*=\s*"-1"/i);
+    expect(newOpenTag).not.toMatch(/display\s*:\s*none/i);
+    expect(newOpenTag).not.toMatch(/\bhidden\b/i);
+    expect(newOpenTag).not.toMatch(/aria-hidden\s*=\s*"true"/i);
+    const label = (newOpenTag.match(/aria-label\s*=\s*"([^"]*)"/i) || [])[1];
+    expect(label === undefined || label === "New Button").toBe(true);
+  });
+});
