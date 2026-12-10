@@ -120,6 +120,12 @@ describe("QuikSplit TESTI Refresh control", () => {
   });
 });
 
+describe("QuikSplit amount field", () => {
+  it("[QP-NAME-4-3] Shows a message next to the amount field when letters are entered", () => {
+    expect(html).toMatch(/id="amount"[\s\S]{0,300}The amount must be a number/);
+  });
+});
+
 describe("QuikSplit New Button", () => {
   const newButtons = [...html.matchAll(/<button\b[^>]*>\s*New Button\s*<\/button>/gi)];
   const newOpenTag = newButtons.length === 1 ? newButtons[0][0].match(/^<button\b[^>]*>/i)[0] : "";
