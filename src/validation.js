@@ -101,6 +101,9 @@ export function validateExpense(input, memberIds) {
 
   const description = validateDescription(input.description);
 
+  if (typeof input.amount === "string" && !/^\d*\.?\d*$/.test(input.amount.trim())) {
+    throw new ValidationError("amount", "Amount must be a number.");
+  }
   const originalMinor = toMinor(input.amount);
   if (originalMinor === null) {
     throw new ValidationError("amount", "Amount must be a number.");

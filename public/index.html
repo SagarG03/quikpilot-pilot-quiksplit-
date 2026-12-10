@@ -226,7 +226,7 @@
         <div class="f"><label for="desc">What was it for</label><input id="desc" placeholder="Dinner at Gunpowder" autocomplete="off"></div>
         <div class="f">
           <label for="amount">Amount</label>
-          <div class="money"><input id="amount" placeholder="0.00" inputmode="decimal" autocomplete="off"><select id="currency" aria-label="Currency"></select></div>
+          <div class="money"><input id="amount" placeholder="0.00" inputmode="decimal" autocomplete="off"><select id="currency" aria-label="Currency"></select></div><div id="amountErr" class="hint bad" style="display:none">The amount must be a number</div>
         </div>
         <div class="two">
           <div class="f"><label for="paidBy">Paid by</label><select id="paidBy"></select></div>
@@ -490,7 +490,13 @@ $("open").onclick = () => { page += 1; loadHistory(false); };
 ["fCategory", "fFrom", "fTo"].forEach((id) => { $(id).onchange = () => loadHistory(true); });
 ["amount", "currency"].forEach((id) => { $(id).oninput = updateHint; });
 
+function amountIsNumeric() { return /^\d*\.?\d*$/.test($("amount").value.trim()); }
+function checkAmount() { $("amountErr").style.display = amountIsNumeric() ? "none" : "block"; }
+$("amount").addEventListener("input", checkAmount);
+$("amount").addEventListener("blur", checkAmount);
+
 $("add").onclick = async () => {
+  if (!amountIsNumeric()) { checkAmount(); return; }
   $("err").style.display = "none";
   const splitDetails = {};
   document.querySelectorAll("#splitDetails input").forEach((i) => { splitDetails[i.dataset.member] = i.value; });

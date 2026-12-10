@@ -56,6 +56,40 @@ describe("validateDescription", () => {
   });
 });
 
+describe("validateExpense amount digits", () => {
+  function captureError(fn) {
+    try {
+      fn();
+    } catch (e) {
+      return e;
+    }
+    return undefined;
+  }
+
+  const base = { description: "Test", amount: "100.00", paidBy: "u1", participants: ["u1", "u2"] };
+
+  it("[QP-NAME-4-1] Accepts a whole-number amount entered in the expense entry section", () => {
+    const result = validateExpense({ ...base, amount: "1250" }, memberIds());
+    expect(result.amountMinor).toBe(125000);
+  });
+
+  it("[QP-NAME-4-2] Rejects an amount containing letters and does not add the expense", () => {
+    const error = captureError(() => validateExpense({ ...base, amount: "12ab" }, memberIds()));
+    expect(error).toBeInstanceOf(ValidationError);
+  });
+
+  it("[QP-NAME-4-4] Rejects non-numeric symbols in the amount field", () => {
+    const error = captureError(() => validateExpense({ ...base, amount: "$50" }, memberIds()));
+    expect(error).toBeInstanceOf(ValidationError);
+  });
+
+  it("[QP-NAME-4-5] Server rejects an alphabetic amount submitted outside the form", () => {
+    const error = captureError(() => validateExpense({ ...base, amount: "12ab" }, memberIds()));
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.field).toBe("amount");
+  });
+});
+
 describe("validateExpense participant validation", () => {
   it("[QP-QUIKSPL-31-1] Rejects expense with two identical participant IDs", () => {
     const members = memberIds();
