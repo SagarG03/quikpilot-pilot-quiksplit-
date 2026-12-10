@@ -18,8 +18,11 @@ export function validateDescription(raw) {
   if (description.length === 0) {
     throw new ValidationError("description", "A description is required.");
   }
-  if (description.length > 140) {
-    throw new ValidationError("description", "Description must be 140 characters or fewer.");
+  if (description.length > 50) {
+    throw new ValidationError("description", "Description must be 50 characters or fewer.");
+  }
+  if (!/^[A-Za-z]+$/.test(description)) {
+    throw new ValidationError("description", "Description must contain only letters A to Z.");
   }
   return description;
 }

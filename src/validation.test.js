@@ -1,9 +1,60 @@
 import { describe, it, expect } from "vitest";
-import { validateExpense, ValidationError } from "./validation.js";
+import { validateDescription, validateExpense, ValidationError } from "./validation.js";
 
 function memberIds() {
   return ["u1", "u2", "u3"];
 }
+
+describe("validateDescription", () => {
+  function captureError(fn) {
+    try {
+      fn();
+    } catch (e) {
+      return e;
+    }
+    return undefined;
+  }
+
+  it("[QP-NAME-3-1] Accepts a single word of letters A to Z", () => {
+    expect(validateDescription("Dinner")).toBe("Dinner");
+  });
+
+  it("[QP-NAME-3-2] Rejects a description containing a digit", () => {
+    const error = captureError(() => validateDescription("Dinner2"));
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.field).toBe("description");
+  });
+
+  it("[QP-NAME-3-3] Rejects a description containing a symbol", () => {
+    const error = captureError(() => validateDescription("Dinner!"));
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.field).toBe("description");
+  });
+
+  it("[QP-NAME-3-4] Rejects a description containing a space between words", () => {
+    const error = captureError(() => validateDescription("Dinner at Gunpowder"));
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.field).toBe("description");
+  });
+
+  it("[QP-NAME-3-5] Accepts a description of exactly 50 letters", () => {
+    const fifty = "ABCDEFGHIJ".repeat(5);
+    expect(validateDescription(fifty)).toBe(fifty);
+  });
+
+  it("[QP-NAME-3-6] Rejects a description of 51 letters", () => {
+    const fiftyOne = "ABCDEFGHIJ".repeat(5) + "A";
+    const error = captureError(() => validateDescription(fiftyOne));
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.field).toBe("description");
+  });
+
+  it("[QP-NAME-3-7] Names the 50-character limit when a description is too long", () => {
+    const fiftyOne = "ABCDEFGHIJ".repeat(5) + "A";
+    const error = captureError(() => validateDescription(fiftyOne));
+    expect(error.message).toBe("Description must be 50 characters or fewer.");
+  });
+});
 
 describe("validateExpense participant validation", () => {
   it("[QP-QUIKSPL-31-1] Rejects expense with two identical participant IDs", () => {
