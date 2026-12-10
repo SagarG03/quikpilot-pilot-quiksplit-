@@ -161,8 +161,8 @@ describe("updateExpense", () => {
   it("changes the description and category", () => {
     const g = group();
     addExpense(g, { description: "Dinner", amountMinor: 900, paidBy: "u1", participants: ["u1", "u2", "u3"] });
-    const updated = updateExpense(g, "exp_1", { description: "  Team dinner ", category: "Food" });
-    expect(updated.description).toBe("Team dinner");
+    const updated = updateExpense(g, "exp_1", { description: "  Lunch ", category: "Food" });
+    expect(updated.description).toBe("Lunch");
     expect(updated.category).toBe("food");
   });
 
